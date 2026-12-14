@@ -1,3 +1,19 @@
+import java.util.Properties
+import java.io.File
+import java.io.FileInputStream
+
+// Definir la ruta absoluta de key.properties
+val keystorePropertiesFile = File("/Users/policianacional/AndroidStudioProjects/pne/android/key.properties")
+
+
+// Verificar si el archivo existe antes de cargarlo
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+} else {
+    println("WARNING: key.properties no encontrado en ${keystorePropertiesFile.absolutePath}")
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -23,9 +39,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file(keystoreProperties["storeFile"] as String)
+            storePassword = keystoreProperties["storePassword"] as String
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+        }
+    }
+
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
